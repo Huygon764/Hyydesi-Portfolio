@@ -317,8 +317,15 @@ export default function GuidePage() {
                 <b>Hàng loạt từ máy chủ Linux:</b> nhiều lượt Chrome trên Linux từ cùng nơi trong cùng 2 phút.
               </li>
               <li>
-                <b>Không có thao tác nào:</b> không rê chuột, không cuộn, không chạm, không phím — và thêm một dấu hiệu
-                máy (Linux, đến hàng loạt, hoặc ở lại dưới 3 giây).
+                <b>Hàng loạt cùng thiết bị, lướt qua:</b> từ 3 lượt trở lên trong 3 phút cùng loại thiết bị, trình
+                duyệt, hệ điều hành và nguồn, mỗi lượt chỉ 1 trang, dưới 5 giây, không có thao tác rõ ràng — dù “thành
+                phố” mỗi lượt một khác. Máy quét hay đổi proxy qua nhiều thành phố (ví dụ 4 lượt iPhone Chrome ở 4 thành
+                phố Mỹ, mỗi lượt 1 giây); người thật không đến đồng loạt như vậy.
+              </li>
+              <li>
+                <b>Không có thao tác nào:</b> không rê chuột, không chạm, không lăn chuột, không phím — và thêm một dấu
+                hiệu máy (Linux, đến hàng loạt, hoặc ở lại dưới 3 giây). Trang tự cuộn mà không có cú chạm hay lăn chuột
+                nào thì không tính là thao tác, vì đó là script cuộn để chụp ảnh trang.
               </li>
               <li>
                 <b>Trình duyệt tự động:</b> trình duyệt tự để lộ là được điều khiển bằng script.
