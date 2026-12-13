@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ComponentType } from "react";
 import { type WorkStory, workStories } from "@/data/projects";
 import { BackLine, BackLink } from "./BackLink";
+import { DrawLine } from "./DrawLine";
 import { atLeast, fluid } from "./CaseFrame";
 import { CASE_STUDY_TYPE } from "./caseStudyType";
 import { EchoVerseCaseStudy } from "./EchoVerseCaseStudy";
@@ -149,7 +150,7 @@ export function ProjectDetail({ story }: { story: WorkStory }) {
           under the write-up as the project's name is from the top. */}
       <section
         data-project-writeup
-        className="relative flex min-h-screen flex-col gap-12 border-b border-black/10 bg-canvas py-[max(8.333cqw,64px)] lg:flex-row lg:items-start lg:gap-[6.944cqw]"
+        className="relative flex min-h-screen flex-col gap-12 bg-canvas py-[max(8.333cqw,64px)] lg:flex-row lg:items-start lg:gap-[6.944cqw]"
         style={{ paddingInline: INSET }}
       >
         {/* Held where it lands, at the section's top padding, while the facts
@@ -258,6 +259,9 @@ export function ProjectDetail({ story }: { story: WorkStory }) {
             </div>
           ))}
         </dl>
+        {/* The rule between the overview and the case study, drawn in from
+            the left as it comes into view. */}
+        <DrawLine className="absolute inset-x-0 bottom-0" />
       </section>
 
       {CaseStudy ? (

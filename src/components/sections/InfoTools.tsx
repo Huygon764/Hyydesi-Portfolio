@@ -34,7 +34,7 @@ import { type Tool, tools } from "@/data/site";
  * line shows the way: "Tap any one" is selected, a blue highlight running
  * across it behind a caret as a text selection does, and the first tile,
  * Figma, takes the tap itself — it leaps up off the grid, and as it lands it
- * clicks and opens. A moment later the selection fades.
+ * clicks and opens. The selection then stays.
  *
  * The grid runs taller than the window, so the section scrolls in its own box,
  * and the wheel anywhere on the page drives it — as the work history does.
@@ -46,8 +46,6 @@ const PHRASE = "Tap any one";
 const SELECT_MS = 750;
 /** From the selection finished to the first tile's tap. */
 const TAP_AFTER_MS = 350;
-/** How long the selection stays after the tap, before it fades. */
-const HOLD_AFTER_TAP_MS = 1400;
 /**
  * The deal: the pile coming up in the first place, a beat on it, and then the
  * spread along the snake, a place's worth of it every SPREAD_STEP_MS.
@@ -87,8 +85,6 @@ export function InfoTools({
   // The selection's boxes, a line each, once the line is all in; then the tap.
   const [selection, setSelection] = useState<Box[] | null>(null);
   const [tapFirst, setTapFirst] = useState(false);
-  // Once the tap has had its moment, the selection and the blue go.
-  const [done, setDone] = useState(false);
 
   // Once the line's last letter has come all the way up: deal the tiles out,
   // select the phrase across its lines, and tap the first tile.
@@ -106,7 +102,6 @@ export function InfoTools({
     timers.current.push(
       window.setTimeout(() => setSelection(boxes), selectAt),
       window.setTimeout(() => setTapFirst(true), tapAt),
-      window.setTimeout(() => setDone(true), tapAt + HOLD_AFTER_TAP_MS),
     );
   });
   // The wheel anywhere on the page scrolls the grid while this section is open.
@@ -134,7 +129,8 @@ export function InfoTools({
           className="relative isolate font-sans text-[24px] leading-[1.15] font-medium tracking-[-0.02em] text-graphite lg:w-[89.216%] lg:indent-[7.083cqw] lg:text-[2.222cqw]"
         >
           <ScrollRevealText text={tools.intro} variant="sweep" />
-          {selection ? <Selection boxes={selection} gone={done} /> : null}
+          {/* Once made, the selection stays, pointing the way. */}
+          {selection ? <Selection boxes={selection} gone={false} /> : null}
         </p>
 
         <ul

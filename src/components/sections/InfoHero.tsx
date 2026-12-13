@@ -12,9 +12,12 @@ import { ScrollRevealText } from "@/components/ScrollRevealText";
 import { TypeOut } from "@/components/TypeOut";
 import { InfoExperiences } from "@/components/sections/InfoExperiences";
 import { InfoSkills } from "@/components/sections/InfoSkills";
+import { ScrambleOnHover } from "@/components/ScrambleText";
+import { InfoOffline } from "@/components/sections/InfoOffline";
 import { InfoTools } from "@/components/sections/InfoTools";
 import { isSilent, onMuted } from "@/components/soundStore";
 import { useEased } from "@/components/useEased";
+import { MarkImage } from "@/components/MarkImage";
 
 /**
  * /info, one screen held while the page moves on from its opening (Figma
@@ -51,10 +54,12 @@ const SECTIONS: { label: string; title: string; ready: boolean }[] = [
   { label: "Experience", title: "Experience", ready: true },
   { label: "Skills", title: "Skills", ready: true },
   { label: "Tools Use", title: "Tools Use", ready: true },
-  { label: "When not in Figma", title: "", ready: false },
+  { label: "When not in Figma", title: "Not in Figma", ready: true },
 ];
 /** How far the work history's cards take to run through, in `vh` of scrolling. */
 const EXPERIENCE_VH = 260;
+/** How long the hobbies' screen is held: a little over half a screen a disc, ten of them and round again to the first. */
+const OFFLINE_VH = 550;
 
 const STICKER = "/assets/info-hero/sticker.webp";
 /** How far the pointer travels between two stickers, in px. */
@@ -135,6 +140,7 @@ export function InfoHero() {
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const [expRun, setExpRun] = useState(0);
+  const [offRun, setOffRun] = useState(0);
   useEffect(() => {
     const update = () => {
       const line = window.innerHeight / 2;
@@ -148,6 +154,12 @@ export function InfoHero() {
       if (exp) {
         const box = exp.getBoundingClientRect();
         setExpRun(clamp01(-box.top / Math.max(1, box.height - window.innerHeight)));
+      }
+      // And the hobbies, walked through while theirs is.
+      const off = sectionRefs.current[4];
+      if (off) {
+        const box = off.getBoundingClientRect();
+        setOffRun(clamp01(-box.top / Math.max(1, box.height - window.innerHeight)));
       }
     };
     update();
@@ -165,6 +177,16 @@ export function InfoHero() {
     const top = el.getBoundingClientRect().top + window.scrollY;
     const extra = i === 0 ? (HOLD_VH / 100) * window.innerHeight : 0;
     window.scrollTo({ top: top + extra, behavior: "smooth" });
+  };
+
+  // A pick among the hobbies: the page brought to that share of the way
+  // through their held screen.
+  const seekOffline = (share: number, smooth: boolean) => {
+    const el = sectionRefs.current[4];
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const run = Math.max(0, el.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: top + share * run, behavior: smooth ? "smooth" : "instant" });
   };
 
   const eased = useEased(raw);
@@ -317,15 +339,7 @@ export function InfoHero() {
           >
             <div className="flex flex-col gap-3 lg:gap-[0.833cqw]">
               <p className="font-text text-[16px] leading-normal text-[#969696] lg:text-[1.111cqw]">Areas of expertise</p>
-              <div className="flex gap-[6px] font-display text-[16px] leading-normal text-[#353535] normal-case lg:gap-[0.417cqw] lg:text-[1.111cqw]">
-                {infoAbout.expertise.map((column, i) => (
-                  <div key={i} className="flex flex-1 flex-col gap-[6px] lg:gap-[0.417cqw]">
-                    {column.map((item) => (
-                      <p key={item}>{item}</p>
-                    ))}
-                  </div>
-                ))}
-              </div>
+              <Chips names={infoAbout.expertise.flat()} />
             </div>
             <hr className="border-0 border-t border-[#dcdcdc]" />
             <div className="flex flex-col gap-3 lg:gap-[0.833cqw]">
@@ -443,6 +457,21 @@ export function InfoHero() {
         <InfoTools wheel={false} className="lg:ml-[24.236%] lg:w-[73.125%]" />
       </section>
 
+      {/* When not in Figma: the hobbies as discs, their screen held while
+          the page walks the row (InfoOffline, driven by the page). */}
+      <section
+        ref={(el) => {
+          sectionRefs.current[4] = el;
+        }}
+        aria-label="When not in Figma"
+        className="relative px-3 pb-24 lg:h-[var(--off)] lg:p-0"
+        style={{ ["--off" as string]: `${100 + OFFLINE_VH}vh` }}
+      >
+        <div className="lg:sticky lg:top-0 lg:h-screen lg:[container-type:inline-size]">
+          <InfoOffline wide={wide} progress={wide ? offRun : undefined} onSeek={wide ? seekOffline : undefined} />
+        </div>
+      </section>
+
     </>
   );
 }
@@ -473,6 +502,30 @@ function Rail({
   const number = String(active + 1).padStart(2, "0");
   return (
     <div className="pointer-events-none fixed inset-0 z-30 [container-type:inline-size]">
+      {/* Once the page runs on under the rail, a band of the page's ground
+          along the top keeps the wordmark and the controls clear of it —
+          fading out over a long, eased run of stops so it has no edge. */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[7.5cqw]"
+        style={{
+          opacity: k,
+          background: `linear-gradient(to bottom, ${[
+            [1, 0],
+            [0.97, 18],
+            [0.9, 32],
+            [0.78, 45],
+            [0.62, 57],
+            [0.44, 68],
+            [0.27, 78],
+            [0.13, 87],
+            [0.04, 94],
+            [0, 100],
+          ]
+            .map(([a, at]) => `color-mix(in srgb, var(--color-canvas) ${a * 100}%, transparent) ${at}%`)
+            .join(", ")})`,
+        }}
+      />
       <Wordmark
         className="pointer-events-auto absolute top-[1.111cqw]"
         style={{ left: mix("20.139cqw", "calc(50% - 3.267cqw)", k) }}
@@ -590,18 +643,25 @@ function Wordmark({ className = "", style, centred }: { className?: string; styl
  * starting where theirs does, in the same face and size.
  */
 function Capabilities() {
-  const names = infoAbout.capabilities.map((c) => c.label);
-  const half = Math.ceil(names.length / 2);
+  return <Chips names={infoAbout.capabilities.map((c) => c.label)} />;
+}
+
+/**
+ * A list as grey tags, the skills section's own (InfoSkills' Tag): each on
+ * the rule grey, its words churning when hovered.
+ */
+function Chips({ names }: { names: string[] }) {
   return (
-    <div className="flex gap-[6px] font-display text-[16px] leading-normal text-[#353535] normal-case lg:gap-[0.417cqw] lg:text-[1.111cqw]">
-      {[names.slice(0, half), names.slice(half)].map((column, i) => (
-        <ul key={i} className="flex flex-1 flex-col gap-[6px] lg:gap-[0.417cqw]">
-          {column.map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
+    <ul className="flex flex-wrap items-start gap-1.5 lg:gap-[0.417cqw]">
+      {names.map((name) => (
+        <li key={name}>
+          <ScrambleOnHover
+            text={name}
+            className="block bg-rule px-2 py-0.5 font-sans text-[14px] leading-[24px] whitespace-nowrap text-ink lg:px-[0.556cqw] lg:py-[0.139cqw] lg:text-[0.972cqw] lg:leading-[1.667cqw]"
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -636,7 +696,7 @@ function FlatWord({
         className="absolute top-1/2 left-1/2 block rotate-90"
         style={{ width: `${(height / width) * 100}%`, aspectRatio: `${height} / ${width}`, translate: "-50% -50%" }}
       >
-        <Image src={src} alt="" fill sizes="16px" className="max-w-none" />
+        <MarkImage src={src} sizes="16px" />
       </span>
     </span>
   );

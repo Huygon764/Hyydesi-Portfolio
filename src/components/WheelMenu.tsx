@@ -13,6 +13,7 @@ import { RollingWord, SoundControl } from "./Nav";
 import { SocialIcons } from "./SocialIcons";
 import { isSilent, onMuted } from "./soundStore";
 import { playUiSound } from "./UiSounds";
+import { MarkImage } from "@/components/MarkImage";
 
 /**
  * The menu on a wide window (Figma 830:31934, 830:31225, 830:31595,
@@ -847,7 +848,7 @@ function FlatWord({
         className="absolute top-1/2 left-1/2 block rotate-90"
         style={{ width: u(height), height: u(width), marginLeft: u(-height / 2), marginTop: u(-width / 2) }}
       >
-        <Image src={src} alt="" fill sizes="16px" className="max-w-none" />
+        <MarkImage src={src} sizes="16px" />
       </span>
     </span>
   );

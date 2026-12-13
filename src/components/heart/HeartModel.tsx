@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { HeartBuffers } from "./heartField";
-import { CALLOUTS, HeartCallouts, HeartHud } from "./HeartHud";
+import { HeartHud } from "./HeartHud";
 
 /**
  * The white anatomical heart, live in WebGL: it beats (a lub-dub every
@@ -47,8 +47,6 @@ const ROLL = -0.15;
 const DRAG = 0.01;
 /** The pixel window: its cells, in CSS pixels, and its radius as a share of the box's width. */
 const PIXEL = 5;
-/** How long the heart takes to come in, cell by cell, in seconds. */
-const APPEAR_S = 1.6;
 const REVEAL_R = 0.11;
 
 let buffers: Promise<HeartBuffers> | null = null;
@@ -313,62 +311,14 @@ export function HeartModel({
       });
       io.observe(el);
 
-      // The callouts' dots and leader lines, pinned to points on the heart as
-      // it floats, beats and tilts (not as it turns, so they stay on its near
-      // side); their frames float with it.
-      let pins: NodeListOf<SVGGElement> | null = null;
-      const toPlate = (v: InstanceType<typeof T.Vector3>) => {
-        v.project(camera);
-        return [(v.x * 0.5 + 0.5) * 1125, (-v.y * 0.5 + 0.5) * 1400];
-      };
-      const pin = new T.Vector3();
-      const centre = new T.Vector3();
-      const frame = new T.Object3D();
-      frame.rotation.order = "ZXY";
-      const pinCallouts = () => {
-        if (!pins?.length) pins = el.querySelectorAll("[data-callout]");
-        if (!pins.length) return;
-        const [, restY] = toPlate(centre.set(0, 0, 0));
-        const [, nowY] = toPlate(centre.copy(group.position));
-        const bob = nowY - restY;
-        // The heart as it floats, beats and tilts, but not turned round:
-        // pinned there, a point stays on the near side of the heart.
-        frame.position.copy(group.position);
-        frame.scale.copy(group.scale);
-        frame.rotation.set(group.rotation.x, 0, group.rotation.z);
-        frame.updateMatrixWorld();
-        pins.forEach((g) => {
-          const c = CALLOUTS[Number(g.dataset.callout)];
-          if (!c) return;
-          pin.set(c.anchor[0], c.anchor[1], c.anchor[2]);
-          frame.localToWorld(pin);
-          const [x, y] = toPlate(pin);
-          const lead = g.querySelector("[data-callout-lead]");
-          const dot = g.querySelector("[data-callout-dot]");
-          const box = g.querySelector("[data-callout-box]");
-          lead?.setAttribute("x1", String(c.from[0]));
-          lead?.setAttribute("y1", String(c.from[1] + bob));
-          lead?.setAttribute("x2", x.toFixed(1));
-          lead?.setAttribute("y2", y.toFixed(1));
-          dot?.setAttribute("cx", x.toFixed(1));
-          dot?.setAttribute("cy", y.toFixed(1));
-          box?.setAttribute("transform", `translate(0 ${bob.toFixed(2)})`);
-        });
-      };
-
       const clock = new T.Clock();
       let spin = 0;
       let burst = 0;
       const at = new T.Vector3();
-      // The heart comes in cell by cell, the first time it is on screen.
-      let appear = still ? 1 : 0;
       renderer.setAnimationLoop(() => {
         if (!onScreen || !runningRef.current || document.hidden) return;
         const dt = Math.min(clock.getDelta(), 0.1);
         const t = clock.elapsedTime;
-        appear = Math.min(1, appear + dt / APPEAR_S);
-        uniforms.uAppear.value = 1 - (1 - appear) ** 2;
-        stone.mesh.visible = appear > 0.6;
         // The pixel window opens round the pointer while it is on the heart.
         const pr = renderer.getPixelRatio();
         uniforms.uReveal.value +=
@@ -410,9 +360,9 @@ export function HeartModel({
             const fx = (at.x * 0.5 + 0.5) * el.clientWidth;
             const fy = (-at.y * 0.5 + 0.5) * el.clientHeight;
             flare.current.style.transform = `translate(${fx}px, ${fy}px) translate(-50%, -50%) scale(${0.6 + 0.5 * Math.min(1, flash)})`;
-            flare.current.style.opacity = String(Math.min(1, flash) * appear);
+            flare.current.style.opacity = String(Math.min(1, flash));
           }
-          stone.light.intensity = CORE_LIGHT * (0.25 + g) * appear;
+          stone.light.intensity = CORE_LIGHT * (0.25 + g);
           stone.mesh.rotation.y = 0.4 + t * 0.25;
           stone.uniforms.uTime.value = t;
           group.rotation.x += lean.y * LEAN_PITCH;
@@ -420,7 +370,6 @@ export function HeartModel({
         if (!still) group.position.y = Math.sin(t * BOB_SPEED) * BOB;
         group.updateWorldMatrix(true, false);
         spray.update(dt, group);
-        pinCallouts();
         renderer.render(scene, camera);
       });
       setReady(true);
@@ -469,8 +418,9 @@ export function HeartModel({
         // Sideways drags turn the heart; up and down still scroll the page.
         touchAction: "pan-y",
         cursor: "grab",
-        // (The heart itself comes in cell by cell; see APPEAR_S.)
+        // Once it is built it simply fades in.
         opacity: ready ? 1 : 0,
+        transition: "opacity 600ms ease-out",
       }}
     >
       {/* The beat's light spilling past the heart: a soft orange halo behind it, pulsed from the loop. */}
@@ -529,10 +479,7 @@ export function HeartModel({
       </div>
       {/* Mounted once the heart is up, so its lines draw in as it appears. */}
       {marks && ready ? (
-        <>
-          <HeartHud />
-          <HeartCallouts />
-        </>
+        <HeartHud />
       ) : null}
     </div>
   );

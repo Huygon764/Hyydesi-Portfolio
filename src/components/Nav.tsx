@@ -1,7 +1,6 @@
 "use client";
 
 import { SCRIPT_VIEWBOX, scriptStrokes } from "./hyydesiScript";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -12,6 +11,7 @@ import { HackyLink } from "./ScrambleText";
 import { SoundWave } from "./SoundWave";
 import { SquareCursor } from "./SquareCursor";
 import { isSilent, onMuted } from "./soundStore";
+import { MarkImage } from "@/components/MarkImage";
 
 /**
  * The navigation (Figma 150:10275). Pinned and transparent: the vertical
@@ -674,7 +674,7 @@ function MarkWord({ src, width, height }: { src: string; width: number; height: 
         className="absolute top-1/2 left-1/2 block"
         style={{ width, height, translate: "-50% -50%" }}
       >
-        <Image src={src} alt="" fill sizes="12px" priority className="max-w-none" />
+        <MarkImage src={src} sizes="12px" priority />
       </span>
     </span>
   );

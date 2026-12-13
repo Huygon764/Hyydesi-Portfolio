@@ -44,6 +44,8 @@ import { type Service, services, servicesIntro, cropStyle } from "@/data/site";
  * introduction in.
  */
 
+/** How near a whole discipline (in screens) the run counts as on it: ~1.5% of a screen. */
+const SNAP = 0.015;
 /** One screen, the height of the 1440×750 stage, in `cqw`. */
 const SCREEN = 52.083;
 /**
@@ -134,7 +136,14 @@ export function HomeServices({
   // then 0 to the last discipline. It follows the scroll straight through, as
   // the reference's run does — no rests, no easing between them — only a
   // little behind it, so the wheel's steps glide.
-  const at = useEased(progress) * (last + 1) - 1;
+  const run = useEased(progress) * (last + 1) - 1;
+  // Each step stops on a whole discipline, but the scroll it stops at is
+  // rounded to the pixel (and the track's top is fractional), so `run` lands
+  // a hair short or over — 1.997, say, which leaves the picture 0.3% shut,
+  // a sliver of the one under it showing along the top. Within a hair of a
+  // discipline, it is that discipline.
+  const whole = Math.round(run);
+  const at = Math.abs(run - whole) < SNAP ? whole : run;
   // Past this the disciplines have opened over the introduction; short of
   // it, they are shut away again. The change plays out in its own time.
   const over = at > CHANGE_AT;

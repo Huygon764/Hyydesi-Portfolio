@@ -121,7 +121,7 @@ const NORMAL = /* glsl */ `
  * wobbles, and a scatter of lit cells rings it.
  */
 const REVEAL = /* glsl */ `
-uniform vec2 uMouse; uniform float uReveal,uPx,uRad,uTime,uAppear;
+uniform vec2 uMouse; uniform float uReveal,uPx,uRad,uTime;
 float cellHash(vec2 c){ return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453); }
 // > 0 inside the window, in cells; the cell's own hash roughens the edge.
 float revealField(out vec2 cell){
@@ -137,9 +137,9 @@ vec3 lineArt(vec3 p,vec3 n){
   float sl=dot(p,normalize(vec3(0.35,1.0,0.25)))+0.05*vn(p*2.5);
   float l=ln(sl*30.0);
   l=max(l,0.4*ln(dot(p,normalize(vec3(1.0,-0.2,0.4)))*10.0));
-  // black, lifted a touch where it faces the viewer, with pale grey lines
+  // navy, lifted a touch where it faces the viewer, with pale lines
   float shade=0.6+0.4*abs(n.z);
-  vec3 col=mix(vec3(0.07)*shade,vec3(0.78),clamp(l,0.0,1.0)*0.85);
+  vec3 col=mix(vec3(0.196,0.102,0.878)*shade,vec3(0.93,0.93,1.0),clamp(l,0.0,1.0)*0.85);
   // the capillaries, orange, brightening as each beat runs through them
   float v=veins(p);
   return mix(col,vec3(1.0,0.48,0.14),v*(0.6+0.4*beatWave(p)));
@@ -149,9 +149,6 @@ const REVEAL_CUT = /* glsl */ `
   vec2 rCell; float rField=uReveal>0.001?revealField(rCell):-1e3;
   // (three draws a BackSide material with the winding flipped, so gl_FrontFacing
   // can't tell the walls apart: the inner wall's material defines HEART_INNER.)
-  // Coming in, the heart appears cell by cell on the same grid (uAppear 0 -> 1).
-  float aH=cellHash(floor(gl_FragCoord.xy/uPx)+19.0);
-  if(aH>uAppear) discard;
   #ifndef HEART_INNER
   if(rField>0.0) discard;
   #endif`;
@@ -160,9 +157,7 @@ const REVEAL_LIT = /* glsl */ `
   #ifdef HEART_INNER
   if(rField>0.0){ gl_FragColor=vec4(lineArt(vObj,normal),1.0); }
   #else
-  if(rField>-1.6&&cellHash(rCell+7.0)>0.62){ gl_FragColor.rgb=vec3(0.07); }
-  // the newest cells of the appearance land navy, then settle
-  if(uAppear<1.0&&aH>uAppear-0.14){ gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.196,0.102,0.878),0.85); }
+  if(rField>-1.6&&cellHash(rCell+7.0)>0.62){ gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.196,0.102,0.878),0.8); }
   #endif`;
 
 export function makeHeartMaterial(T: typeof THREE_NS) {
@@ -172,7 +167,6 @@ export function makeHeartMaterial(T: typeof THREE_NS) {
     uGrid: { value: 0 },
     uMouse: { value: new T.Vector2(-1e4, -1e4) },
     uReveal: { value: 0 },
-    uAppear: { value: 0 },
     uPx: { value: 8 },
     uRad: { value: 90 },
     uTime: { value: 0 },

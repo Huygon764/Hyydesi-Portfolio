@@ -345,6 +345,61 @@ export const info = {
   ],
 };
 
+/**
+ * /info's last section, When not in Figma (Figma 896:44542): a hobby a disc
+ * (Figma 930:22241's captioned discs, polished into CDs), its name under it
+ * and a few lines about it beside it (Figma 930:22241's copy).
+ */
+export const offline = {
+  intro: {
+    heading: "Hyydesi’s B-side",
+    body: "The flip side of the work. Where most of the ideas quietly come from.",
+  },
+  // In Figma's order on the board, left to right and top to bottom.
+  hobbies: [
+    {
+      name: "photography",
+      line: "He loves taking photos of everything he sees and recording all the important moments in his life. Sometimes he looks back at them and smile at those moments",
+    },
+    {
+      name: "music",
+      line: "He doesn’t stick to one genre. His playlists jump between cultures and artists from all over the world, playing through working, cooking, long walks, gym sessions or even taking a shower. For him, music works like a mental pill that helps him create more ideas and lifts his mood after a stressful day.",
+    },
+    {
+      name: "reading",
+      line: "Unlike his music taste, his book list is surprisingly focused: finance, psychology, art, design and technology, nothing else. He seems to be genuinely interested in these topics.",
+    },
+    {
+      name: "drawing",
+      line: "As a kid, he drew everything in his world. Then he got into architecture school, and drawing slowly turned from a passion into just another subject. Once he started working, he no longer had time for it and rarely drew after that. But whenever he has free time or feels stressed, drawing helps him feel free again.",
+    },
+    {
+      name: "sports",
+      line: "He loves playing football the most. In secondary school, he played every week with his friends. But as they grew up and went their separate ways, they stopped meeting up to play. Since then, he mostly watches football matches and plays badminton with colleagues after work. He also tries other sports like swimming, volleyball, hiking and biking but he’s not very good at them haha",
+    },
+    {
+      name: "gym",
+      line: "He cares a lot about his health, so he spends much of his free time at the gym and pays close attention to the food he eats. For him, lifting is about more than good looking. Every rep builds a stronger mind too, helping him get through challenges at work and his life.",
+    },
+    {
+      name: "guitar",
+      line: "Hyy isn't a skilled guitar player. He can only play simple chords and songs. Back in high school, he often practiced and played in his free time. Whenever he plays, he feels peaceful and free.",
+    },
+    {
+      name: "traveling",
+      line: "As true Aquarius, Hyy can’t sit still for a long. On every journey, he gets to discover new places and meet strangers who give him new stories, new experiences and lessons that help him grow",
+    },
+    {
+      name: "friends",
+      line: "No story of his would be complete without his friends. Together, they've created unforgettable memories of youth, and Hyy truly appreciates and feels grateful for these friendships.",
+    },
+    {
+      name: "journaling",
+      line: "Even though there are plenty of devices and apps for taking notes nowadays, he still uses notebooks. This habit has stayed with him from high school until now. He draws mind maps, makes plans, takes notes and, on bad days, write down every feeling in his head. It helps him see everything in front of him, which makes problem easier to solve.",
+    },
+  ].map((h) => ({ ...h, disc: `/assets/offline/${h.name}.webp` })),
+};
+
 /** /info's third section (Figma 319:12230): a line on what Hyydesi does, and the skills under three heads. */
 export const skills = {
   intro:

@@ -780,6 +780,31 @@ html[data-intro-seen] [data-loading-screen] {
    wordmark's 11px line with the bar's 16px above and below, a hairline under
    it. It drops in with the wordmark lying down, and stays away where the nav
    has gone white, whose ground is the footer's or the Universe's own. */
+/* PHAN's A (MarkImage) turning over front to back, like a coin, about its own
+   upright: the layer is the whole word's frame, so the turn is centred on
+   where the A is drawn in it (x 0–36.3, y 50.1–121.7 of 36.5 × 223.7). The
+   word is drawn standing, so the A's upright is the frame's x axis. A turn,
+   then a rest. */
+.mark-spin {
+  transform-origin: 49.7% 38.37%;
+  animation: mark-spin 3.6s infinite;
+}
+@keyframes mark-spin {
+  0%,
+  45% {
+    transform: perspective(48px) rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    transform: perspective(48px) rotateX(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark-spin {
+    animation: none;
+  }
+}
+
 /* The nav's wordmark (MarkWord): standing, and lying flat on a phone. */
 .mark-word {
   width: var(--mw);
@@ -1551,56 +1576,48 @@ html[data-intro-seen] [data-loading-screen] {
 .hud-blink rect:nth-child(4) {
   animation-delay: 0.9s;
 }
-/* HeartCallouts: the leader line draws in, then the frame, then the reading;
-   the dot on the heart pulses with the beat. */
-.callout-lead,
-.callout-box {
-  stroke-dasharray: 600;
-  stroke-dashoffset: 0;
-  animation: hud-draw-long 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.callout-box {
-  animation-delay: 0.5s;
-}
-.callout-text,
-.callouts text {
-  animation: callout-in 0.6s steps(4) both;
-  animation-delay: 1s;
-}
-.callout-late .callout-lead {
-  animation-delay: 0.35s;
-}
-.callout-late .callout-box {
-  animation-delay: 0.85s;
-}
-.callout-late text {
-  animation-delay: 1.35s;
-}
-.callout-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  scale: calc(1 + var(--beat, 0) * 0.8);
-}
-@keyframes hud-draw-long {
-  from {
-    stroke-dashoffset: 600;
-  }
-}
-@keyframes callout-in {
-  from {
-    opacity: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .hud-spin,
   .hud-spin-rev,
   .hud-crawl,
   .hud-scan,
   .hud-draw path,
-  .hud-blink rect,
-  .callout-lead,
-  .callout-box,
-  .callouts text {
+  .hud-blink rect {
     animation: none;
+  }
+}
+
+/* /info's hobbies (InfoOffline): a word or line changing over, as Services'
+   reels and the nav's Sound do — the old one going up out of its mask, the
+   new one coming up into it from below, each piece a beat after the last. */
+@keyframes swap-in {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes swap-out {
+  to {
+    transform: translateY(-110%);
+  }
+}
+.swap-in,
+.swap-out {
+  display: inline-block;
+  animation-duration: var(--swap-ms, 600ms);
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+.swap-in {
+  animation-name: swap-in;
+}
+.swap-out {
+  animation-name: swap-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap-in {
+    animation: none;
+  }
+  .swap-out {
+    display: none;
   }
 }
