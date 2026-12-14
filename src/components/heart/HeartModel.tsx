@@ -7,8 +7,8 @@ import { HeartHud } from "./HeartHud";
 /**
  * The white anatomical heart, live in WebGL: it beats (a lub-dub every
  * second or so, an orange crystal stone at its centre lighting it from inside
- * as it does), turns round and leans towards the pointer, framed by an
- * animated instrument overlay (HeartHud). It can be dragged round, and under the
+ * as it does), turns slowly from facing the viewer and leans towards the
+ * pointer, framed by an animated instrument overlay (HeartHud). It can be dragged round, and under the
  * pointer its surface breaks into pixels and falls away to show the inside
  * drawn as line art. A click makes it spurt orange pixels from its five
  * openings. On each beat the stone inside flares, hard.
@@ -36,8 +36,13 @@ const GLOW = 0.8;
 /** The stone's own glow and the light it throws on the heart's inner wall, at the height of a beat. */
 const STONE_GLOW = 2.2;
 const CORE_LIGHT = 6;
-/** The turn, in radians a second (a full turn every ~9s), and how far the heart leans towards the pointer. */
-const SPIN = 0.7;
+/**
+ * The way the heart faces when it first shows — the aorta's arch and its three
+ * openings towards the viewer — and from there its slow turn, in radians a
+ * second (a full turn every ~18s), and how far it leans towards the pointer.
+ */
+const FACE = -0.65;
+const SPIN = 0.35;
 const LEAN_YAW = 0.25;
 const LEAN_PITCH = 0.12;
 /** The resting pose: tipped towards the viewer, so the heart is seen from a little above, and rolled a touch to the right. */
@@ -334,7 +339,7 @@ export function HeartModel({
           drag.pitch *= Math.pow(0.2, dt);
         }
         if (!still && !drag.on) spin += dt * SPIN;
-        group.rotation.y = spin + drag.yaw;
+        group.rotation.y = FACE + spin + drag.yaw;
         group.rotation.x = TILT + drag.pitch;
         if (!still) {
           lean.x += (lean.tx - lean.x) * 0.05;

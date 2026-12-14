@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BottomBar } from "@/components/BottomBar";
 import { WorkBrowser } from "@/components/WorkBrowser";
 
 export const metadata: Metadata = {
@@ -9,9 +8,8 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     // 110px is where Figma starts the headline; the nav floats over it.
-    <main className="flex min-h-screen flex-col pt-[110px] max-md:pt-[150px]">
+    <main className="flex min-h-screen flex-col pt-[110px] pb-[96px] max-md:pt-[150px]">
       <WorkBrowser />
-      <BottomBar className="mt-[143px]" />
     </main>
   );
 }

@@ -68,19 +68,23 @@ const GAP = 0.601;
 const DEALT_FROM = WINDOW.h / PIECE_H;
 
 /**
- * The window's turns before the deal: five pieces, each opening over the
- * last from the window's bottom-right corner, its picture settling from a
- * little larger. Each sets off before the one under it has quite finished,
- * so they run on without a stop. The first opens the window itself, the last
- * is the piece the row is dealt out from.
+ * The window's turns before the deal: eight pieces in quick succession, each
+ * opening out of the window's middle over the last, its picture settling from
+ * larger, while the one it covers swells and blurs away behind it, so the
+ * run reads as a flicker of work coming forward. Each sets off well before
+ * the one under it has finished. The first opens the window itself, the last
+ * is the piece the row is dealt out from, straight into the deal.
  */
-const TURNS = [1, 4, 3, 6, 0];
-const TURN_MS = 640;
-const TURN_EVERY = 470;
+const TURNS = [1, 4, 3, 6, 9, 2, 5, 0];
+const TURN_MS = 560;
+/** Each sets off once the one before is nearly open, so only two show at once. */
+const TURN_EVERY = 260;
 /** The picture's settle runs on a little past its mask. */
 const SETTLE_MS = Math.round(TURN_MS * 1.3);
-/** The deal starts once the last picture has come to rest. */
-const TURNS_MS = (TURNS.length - 1) * TURN_EVERY + SETTLE_MS + 60;
+/** How long the covered picture takes to blur away. */
+const BLUR_MS = 420;
+/** The deal starts as the last picture comes to rest, without a pause. */
+const TURNS_MS = (TURNS.length - 1) * TURN_EVERY + Math.round(SETTLE_MS * 0.75);
 /** The deal: the window shrinks into the row's middle piece as the rest fan out. */
 const DEAL_MS = 1300;
 const DEAL_EASE = "cubic-bezier(0.7, 0, 0.2, 1)";
@@ -280,9 +284,9 @@ type Phase = "closed" | "turns" | "deal" | "row";
 /**
  * The window and the row it becomes.
  *
- * `turns`: the window opens from its bottom-right corner on a first piece,
- * and four more open over it the same way, one running on into the next, the
- * last being the row's middle piece. `deal`: the row is laid out for real, and each
+ * `turns`: the window opens out of its middle on a first piece, and seven
+ * more open over it the same way in quick succession, each blurring the one
+ * it covers, the last being the row's middle piece. `deal`: the row is laid out for real, and each
  * piece is set back over the window, as big as it, the middle one on top;
  * then they all go to their places together, so the window shrinks into the
  * row's middle piece while the rest fan out from behind it. `row`: it
@@ -463,6 +467,7 @@ const Gallery = memo(function Gallery({
             translate: "-50% 0",
             ["--turn-ms" as string]: `${TURN_MS}ms`,
             ["--settle-ms" as string]: `${SETTLE_MS}ms`,
+            ["--blur-ms" as string]: `${BLUR_MS}ms`,
           }}
         >
           {TURNS.map((index, k) => {
@@ -471,19 +476,25 @@ const Gallery = memo(function Gallery({
               <div
                 key={k}
                 className={`absolute inset-0 overflow-hidden bg-[#f8f8f8] ${run ? "turn-in" : ""}`}
-                style={run ? { animationDelay: `${k * TURN_EVERY}ms` } : { clipPath: "inset(100% 0 0 100%)" }}
+                style={run ? { animationDelay: `${k * TURN_EVERY}ms` } : { clipPath: "inset(50% 50%)" }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  ref={(img) => {
-                    turnImgs.current[k] = img;
-                  }}
-                  src={PIECES[index].poster}
-                  alt=""
-                  fetchPriority="high"
-                  className={`size-full object-cover ${run ? "turn-in-media" : ""}`}
-                  style={run ? { animationDelay: `${k * TURN_EVERY}ms` } : undefined}
-                />
+                {/* As the next opens over it, it swells and blurs away. */}
+                <div
+                  className={`size-full ${run && k < TURNS.length - 1 ? "turn-out" : ""}`}
+                  style={run ? { animationDelay: `${(k + 1) * TURN_EVERY}ms` } : undefined}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    ref={(img) => {
+                      turnImgs.current[k] = img;
+                    }}
+                    src={PIECES[index].poster}
+                    alt=""
+                    fetchPriority="high"
+                    className={`size-full object-cover ${run ? "turn-in-media" : ""}`}
+                    style={run ? { animationDelay: `${k * TURN_EVERY}ms` } : undefined}
+                  />
+                </div>
               </div>
             );
           })}

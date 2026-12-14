@@ -9,6 +9,7 @@ import { EchoVerseCaseStudy } from "./EchoVerseCaseStudy";
 import { HeroParallax } from "./HeroParallax";
 import { KleverCaseStudy } from "./KleverCaseStudy";
 import { NextProject } from "./NextProject";
+import { PinnedSection } from "./PinnedSection";
 import { QashCaseStudy } from "./QashCaseStudy";
 import {
   ABOUT_CLASS,
@@ -147,10 +148,11 @@ export function ProjectDetail({ story }: { story: WorkStory }) {
 
       {/* Figma 209:21200 — the write-up, which rides up over the hero's fixed words.
           A faint rule across its foot parts it from the content below, as far
-          under the write-up as the project's name is from the top. */}
-      <section
+          under the write-up as the project's name is from the top. Read to its
+          end, it stays pinned while the case study rides up over it in turn. */}
+      <PinnedSection
         data-project-writeup
-        className="relative flex min-h-screen flex-col gap-12 bg-canvas py-[max(8.333cqw,64px)] lg:flex-row lg:items-start lg:gap-[6.944cqw]"
+        className="flex min-h-screen flex-col gap-12 bg-canvas py-[max(8.333cqw,64px)] lg:flex-row lg:items-start lg:gap-[6.944cqw]"
         style={{ paddingInline: INSET }}
       >
         {/* Held where it lands, at the section's top padding, while the facts
@@ -259,19 +261,26 @@ export function ProjectDetail({ story }: { story: WorkStory }) {
             </div>
           ))}
         </dl>
-        {/* The rule between the overview and the case study, drawn in from
-            the left as it comes into view. */}
-        <DrawLine className="absolute inset-x-0 bottom-0" />
-      </section>
+        {/* With no case study to follow, the rule closes the overview here;
+            otherwise it rides on the case study's top edge (below). */}
+        {CaseStudy ? null : <DrawLine className="absolute inset-x-0 bottom-0" />}
+      </PinnedSection>
 
       {CaseStudy ? (
         <>
-          {/* Set in Unica77 as drawn; `contents`, so the wrapper adds no box
-              and the case study lays out exactly as it did without it. */}
-          <div className={`contents ${CASE_STUDY_TYPE}`}>
+          {/* Set in Unica77 as drawn. Positioned, so it paints over the
+              pinned write-up as it rides up. */}
+          <div className={`relative ${CASE_STUDY_TYPE}`}>
             <CaseStudy />
+            {/* The rule between the overview and the case study, drawn in
+                from the left as it comes into view: on the case study's top
+                edge, faint, so it marks where the case study starts as it
+                rides up over the pinned overview, which is the same colour. */}
+            <DrawLine className="absolute inset-x-0 top-0 bg-black/10!" />
           </div>
-          <NextProject next={next} />
+          <div className="relative">
+            <NextProject next={next} />
+          </div>
         </>
       ) : null}
     </main>

@@ -52,7 +52,8 @@ export function ProjectStrip({ story, still }: { story: WorkStory; still?: Still
                 current ? "border-2 border-white" : "opacity-30 hover:opacity-100",
               ].join(" ")}
             >
-              <Image src={other.hero} alt="" fill sizes="90px" className="object-cover" />
+              {/* A little wider than it shows (6.181cqw of the page), so a wide or sharp screen gets a picture at least that size, not a 90px one blown up. */}
+              <Image src={other.hero} alt="" fill sizes="max(8vw, 120px)" quality={90} className="object-cover" />
             </ProjectSwitch>
           </RevealBlock>
         );

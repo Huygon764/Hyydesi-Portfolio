@@ -361,11 +361,15 @@ export function HomeServices({
                         className="absolute inset-0"
                         style={rise(i, at).picture}
                       >
+                        {/* 16.667cqw wide and zoomed a little further by its
+                            crop, so asked for at a fifth of the window: a
+                            240px one stretched over a wide screen blurs. */}
                         <Image
                           src={service.poster}
                           alt=""
                           fill
-                          sizes="240px"
+                          sizes="max(20vw, 240px)"
+                          quality={90}
                           className="object-cover"
                           style={cropStyle(service.crop)}
                         />

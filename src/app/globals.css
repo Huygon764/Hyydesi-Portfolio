@@ -565,9 +565,11 @@ html[data-hero-nav="hidden"] [data-site-nav] {
 
 /* Home About's window: each piece opens over the last from the window's
    bottom-right corner, its picture settling from a little larger. */
+/* Home About's window: each piece opens out of the middle over the last,
+   settling from larger, and the one it covers swells and blurs away. */
 @keyframes turn-in {
   from {
-    clip-path: inset(100% 0 0 100%);
+    clip-path: inset(50% 50%);
   }
   to {
     clip-path: inset(0);
@@ -575,19 +577,35 @@ html[data-hero-nav="hidden"] [data-site-nav] {
 }
 @keyframes turn-in-media {
   from {
-    transform: scale(1.18);
+    transform: scale(1.4);
   }
   to {
     transform: none;
   }
 }
+@keyframes turn-out-media {
+  from {
+    transform: none;
+    filter: blur(0);
+  }
+  /* Swelling well past the window, so its blurred edge (which fades out)
+     falls outside it rather than leaving a pale rim. */
+  to {
+    transform: scale(1.3);
+    filter: blur(8px);
+  }
+}
 .turn-in {
-  animation: turn-in var(--turn-ms, 640ms) cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: turn-in var(--turn-ms, 560ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: clip-path;
 }
 .turn-in-media {
-  animation: turn-in-media var(--settle-ms, 830ms) cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation: turn-in-media var(--settle-ms, 730ms) cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform;
+}
+.turn-out {
+  animation: turn-out-media var(--blur-ms, 420ms) cubic-bezier(0.33, 1, 0.68, 1) forwards;
+  will-change: transform, filter;
 }
 
 /* Left alone these would cycle at 0.01ms and blur; stop them outright. */
