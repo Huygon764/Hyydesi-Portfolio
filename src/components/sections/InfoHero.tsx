@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore }
 import { experiencesIntro, infoAbout, site } from "@/data/site";
 import { CutoutVideo } from "@/components/CutoutVideo";
 import { NameMorph } from "@/components/NameMorph";
+import { WordMorph } from "@/components/WordMorph";
 import { ScrollCoin } from "@/components/ScrollCoin";
 import { RollingWord, SoundControl } from "@/components/Nav";
 import { ScrollRevealText } from "@/components/ScrollRevealText";
@@ -56,6 +57,13 @@ const SECTIONS: { label: string; title: string; ready: boolean }[] = [
   { label: "Tools Use", title: "Tools Use", ready: true },
   { label: "When not in Figma", title: "Not in Figma", ready: true },
 ];
+/**
+ * The two words on the band between the held screen and the About's line.
+ * Module-level so it keeps its identity: this component re-renders on scroll,
+ * and a literal here would hand `WordMorph` a new array every frame.
+ */
+const MORPH_WORDS = ["Technology", "Creative"];
+
 /** How far the work history's cards take to run through, in `vh` of scrolling. */
 const EXPERIENCE_VH = 260;
 /** How long the hobbies' screen is held: a little over half a screen a disc, ten of them and round again to the first. */
@@ -397,15 +405,27 @@ export function InfoHero() {
         </section>
       </div>
 
-      {/* The About's line (809:30315), coming up under the held screen as it
-          lets go — 829 down Figma's frame, 120 further than Figma's 709 to
-          give it room from the panel above — and read word by word as it
-          climbs. */}
+      {/* Between the held screen and the About's line: one display word
+          drifting out of focus and back as a different word. The pull-up that
+          used to start the About's line sits here instead, so the handoff from
+          the sticky screen is unchanged and this band simply stands where the
+          line used to begin. */}
+      <div className="relative px-3 pt-16 pb-16 lg:mt-[calc(57.569vw-100vh)] lg:pr-0 lg:pb-[12vw] lg:pl-[35.417vw] lg:pt-[12vw]">
+        {/* The size is set by the longer word, not by taste: starting at the
+            story's own left edge leaves about 890px, and Technology fills it
+            at 11.5cqw. Anything larger runs off the right of the page. */}
+        <WordMorph
+          words={MORPH_WORDS}
+          className="text-left font-display leading-[0.9] font-extrabold tracking-[-0.05em] whitespace-nowrap text-strong text-[17vw] lg:text-[11.5vw]"
+        />
+      </div>
+
+      {/* The About's line (809:30315), read word by word as it climbs. */}
       <section
         ref={(el) => {
           sectionRefs.current[0] = el;
         }}
-        className="relative px-3 pb-24 font-text text-[24px] leading-[1.3] font-bold tracking-[-0.02em] text-strong lg:mt-[calc(57.569vw-100vh)] lg:pr-0 lg:pb-[24vh] lg:pl-[35.417vw] lg:text-[2.222vw] lg:leading-[2.917vw]"
+        className="relative px-3 pb-36 font-text text-[24px] leading-[1.3] font-bold tracking-[-0.02em] text-strong lg:pr-0 lg:pb-[36vh] lg:pl-[35.417vw] lg:text-[2.222vw] lg:leading-[2.917vw]"
       >
         {infoAbout.story.map((paragraph, i) => (
           <p key={i} className={`[text-wrap:pretty] lg:w-[49.444vw] ${i ? "mt-[1.2em]" : ""}`}>
@@ -421,7 +441,7 @@ export function InfoHero() {
           sectionRefs.current[1] = el;
         }}
         aria-label="Experience"
-        className="relative px-3 pb-16 lg:h-[var(--exp)] lg:p-0"
+        className="relative px-3 pb-24 lg:h-[var(--exp)] lg:p-0"
         style={{ ["--exp" as string]: `${100 + EXPERIENCE_VH}vh` }}
       >
         <h2 className="mb-6 font-sans text-[24px] leading-[1.35] font-bold tracking-[-0.02em] text-graphite lg:hidden">
@@ -442,7 +462,7 @@ export function InfoHero() {
           sectionRefs.current[2] = el;
         }}
         aria-label="Skills"
-        className="relative px-3 pb-16 lg:px-0 lg:pt-[7.292vw] lg:pb-[6vw] lg:[container-type:inline-size]"
+        className="relative px-3 pb-24 lg:px-0 lg:pt-[11vw] lg:pb-[9vw] lg:[container-type:inline-size]"
       >
         <InfoSkills className="lg:ml-[24.236%] lg:w-[73.125%]" />
       </section>
@@ -452,7 +472,7 @@ export function InfoHero() {
           sectionRefs.current[3] = el;
         }}
         aria-label="Tools Use"
-        className="relative px-3 pb-24 lg:min-h-screen lg:px-0 lg:pt-[5.139vw] lg:pb-[12vw] lg:[container-type:inline-size]"
+        className="relative px-3 pb-36 lg:min-h-screen lg:px-0 lg:pt-[7.7vw] lg:pb-[18vw] lg:[container-type:inline-size]"
       >
         <InfoTools wheel={false} className="lg:ml-[24.236%] lg:w-[73.125%]" />
       </section>
@@ -464,7 +484,7 @@ export function InfoHero() {
           sectionRefs.current[4] = el;
         }}
         aria-label="When not in Figma"
-        className="relative px-3 pb-24 lg:h-[var(--off)] lg:p-0"
+        className="relative px-3 pb-36 lg:h-[var(--off)] lg:p-0"
         style={{ ["--off" as string]: `${100 + OFFLINE_VH}vh` }}
       >
         <div className="lg:sticky lg:top-0 lg:h-screen lg:[container-type:inline-size]">

@@ -1621,3 +1621,28 @@ html[data-intro-seen] [data-loading-screen] {
     display: none;
   }
 }
+
+/* WordMorph: a display word that melts and reforms as a different one. Both
+   words sit stacked inside one filter — see `WordMorph.tsx` — so the stack
+   has to be its own layout box with the two layers on top of each other. */
+.word-morph-band {
+  position: relative;
+}
+.word-morph {
+  position: relative;
+  will-change: filter;
+}
+.word-morph__layer {
+  margin: 0;
+}
+.word-morph__layer--over {
+  position: absolute;
+  inset: 0;
+}
+/* The filter only has to exist in the document, not take up room in it. */
+.word-morph-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
