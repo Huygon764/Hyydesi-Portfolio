@@ -1664,3 +1664,11 @@ html[data-intro-seen] [data-loading-screen] {
   height: 0;
   pointer-events: none;
 }
+
+/* The hero's own cursor (HeroSketch) stands in for the arrow; over anything
+   that can be pressed the page's hand still shows, and the sounds with it. */
+[data-sketch-cursor],
+[data-sketch-cursor]
+  :where(:not(a, button, [role="button"], [data-sound], a *, button *, [role="button"] *, [data-sound] *)) {
+  cursor: none;
+}

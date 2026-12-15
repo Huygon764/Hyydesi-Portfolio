@@ -8,7 +8,7 @@ import { SwapText } from "./SwapText";
 
 /**
  * /work in list view, laid out as an index: on the left, what the project in
- * ink shipped as and when, rolling over a letter at a time as it changes; the
+ * ink shipped as, and when under the third tab, rolling over a letter at a time as it changes; the
  * projects' names stacked large in grey beside it, the one under the pointer
  * (the first, until one is) in ink; and on the right its picture, the pictures all mounted and stacked so moving down
  * the names dissolves one into the next with nothing to load. Each name is
@@ -24,12 +24,11 @@ export function WorkList({ projects }: { projects: WorkProject[] }) {
 
   return (
     // On the service tabs' own grid — five equal columns 8px apart — so the
-    // platform, the names and the picture each start under a tab's edge.
+    // platform, the names, the year and the picture each start under a tab's edge.
     <div className="mt-[max(3.472cqw,32px)] grid grid-cols-1 gap-y-6 md:grid-cols-5 md:gap-x-2">
-      {/* What the one in ink shipped as, and when, in the first column. */}
+      {/* What the one in ink shipped as, in the first column. */}
       <div className="font-sans text-[max(0.903cqw,12px)] leading-[1.3] font-medium text-strong max-md:hidden">
         <SwapText text={on.platform} by="letter" />
-        <SwapText text={on.year} by="letter" className="text-muted" />
       </div>
 
       <ul className="flex flex-col">
@@ -52,6 +51,11 @@ export function WorkList({ projects }: { projects: WorkProject[] }) {
           </li>
         ))}
       </ul>
+
+      {/* And when, under the third tab's edge. */}
+      <div className="font-sans text-[max(0.903cqw,12px)] leading-[1.3] font-medium text-muted max-md:hidden">
+        <SwapText text={on.year} by="letter" />
+      </div>
 
       {/* All mounted and stacked, the active one alone showing; the first is
           the one in flow and so gives the box its height. */}

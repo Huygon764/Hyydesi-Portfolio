@@ -5,6 +5,7 @@ import { type CSSProperties, memo, useEffect, useState } from "react";
 import { GhostType, ghostTypeMs } from "@/components/GhostType";
 import { GlyphLottery } from "@/components/GlyphLottery";
 import { HeroName, STAGGER_MS, TURN_MS } from "@/components/HeroName";
+import { HeroSketch } from "@/components/HeroSketch";
 import { TypeOn } from "@/components/TypeOn";
 import { useIntroSettled } from "@/components/useIntroSettled";
 import { WalkingFigure } from "@/components/WalkingFigure";
@@ -177,6 +178,8 @@ export function HomeHero({ shift = 0, lift = 0 }: { shift?: number; lift?: numbe
 
         <Copy enter={settled ? copyAt : null} />
         <Figure shift={shift} revealAt={narrow ? NARROW_FIGURE_AT : FIGURE_AT} />
+        {/* A blue Figma cursor that draws in blue crayon (HeroSketch). */}
+        <HeroSketch />
       </div>
     </section>
   );

@@ -45,9 +45,9 @@ const FACE = -0.65;
 const SPIN = 0.35;
 const LEAN_YAW = 0.25;
 const LEAN_PITCH = 0.12;
-/** The resting pose: tipped towards the viewer, so the heart is seen from a little above, and rolled a touch to the right. */
-const TILT = 0.45;
-const ROLL = -0.15;
+/** The resting pose: upright and seen at eye level, tipped only a touch so the aorta's openings still show. */
+const TILT = 0.12;
+const ROLL = 0;
 /** Radians turned per pixel dragged. */
 const DRAG = 0.01;
 /** The pixel window: its cells, in CSS pixels, and its radius as a share of the box's width. */
@@ -154,7 +154,8 @@ export function HeartModel({
       const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environment = env;
       const camera = new T.PerspectiveCamera(28, 1125 / 1400, 0.1, 100);
-      camera.position.set(0, 1.9, 10.9);
+      // Level with the heart's middle, so it is seen straight on rather than from above.
+      camera.position.set(0.05, -0.26, 10.9);
       camera.lookAt(0.05, -0.26, 0);
       // Soft, high-key studio light from the upper left front, like the
       // reference render: a key that casts soft shadows (under the auricles,

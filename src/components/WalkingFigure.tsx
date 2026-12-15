@@ -22,8 +22,9 @@ import { PixelReveal } from "@/components/PixelReveal";
  * waiting for him. His progress is written to `--walk` on the hero, for
  * anything there that should make way for him to read.
  *
- * At rest he can be made to dance: over him the cursor asks for it ("Click —
- * to dance", DanceCursor), and a press plays a dance clip, cut out the same
+ * At rest he can be made to dance: over him the cursor asks for it — the
+ * hero's own cursor where it stages ("click to dance", HeroSketch, read off
+ * `data-sketch-dance`), "Click — to dance" (DanceCursor) narrower — and a press plays a dance clip, cut out the same
  * way, once through in his place, then hands back to the idle clip. Pressed
  * again it stops; scrolled, he stops dancing to walk.
  *
@@ -204,8 +205,11 @@ export function WalkingFigure({ shift, revealAt = 0 }: { shift: number; revealAt
   const [dancing, setDancing] = useState(false);
   const [over, setOver] = useState(false);
   const [fine, setFine] = useState(false);
+  // Where the hero stages, its own cursor (HeroSketch) speaks for him instead.
+  const [wide, setWide] = useState(false);
   useEffect(() => {
     setFine(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+    setWide(window.matchMedia("(min-width: 64rem)").matches);
   }, []);
   const atRest = !still && walk === 0 && shift === 0;
   // The clip's file is fetched the first time he's pointed at or pressed.
@@ -286,10 +290,11 @@ export function WalkingFigure({ shift, revealAt = 0 }: { shift: number; revealAt
           }}
           onPointerLeave={() => setOver(false)}
           onClick={toggle}
+          data-sketch-dance={dancing ? "stop" : "dance"}
           className={`absolute inset-0 ${fine ? "cursor-none" : ""} ${atRest ? "" : "pointer-events-none"}`}
         />
       )}
-      <DanceCursor shown={fine && over && atRest} label={dancing ? "to stop" : "to dance"} />
+      <DanceCursor shown={fine && !wide && over && atRest} label={dancing ? "to stop" : "to dance"} />
     </>
   );
 }
