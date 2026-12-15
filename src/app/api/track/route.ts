@@ -4,6 +4,7 @@ import { BANDS, type Beacon, type Geo, type PageView, type Session } from "@/lib
 import { inAppOf } from "@/lib/analytics/bots";
 import { ipHashOf } from "@/lib/analytics/ip";
 import { isBot, parseUserAgent } from "@/lib/analytics/ua";
+import { ipOf, overLimit, TRACK_RULE } from "@/lib/rateLimit";
 
 /**
  * Takes the tracker's flushes (components/Tracker.tsx). Each one carries the
@@ -89,6 +90,10 @@ function refHost(ref: string, host: string | null) {
 export async function POST(req: NextRequest) {
   const ua = req.headers.get("user-agent") ?? "";
   if (isBot(ua)) return new Response(null, { status: 204 });
+  // One address sending far more than a person's tabs would is turned away.
+  if (await overLimit(TRACK_RULE, ipOf(req.headers))) {
+    return new Response("Too many requests", { status: 429, headers: { "Retry-After": "60" } });
+  }
 
   const text = await req.text();
   if (text.length > MAX_BODY) return new Response("Too large", { status: 413 });
