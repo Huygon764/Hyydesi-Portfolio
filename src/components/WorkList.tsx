@@ -58,8 +58,13 @@ export function WorkList({ projects }: { projects: WorkProject[] }) {
       </div>
 
       {/* All mounted and stacked, the active one alone showing; the first is
-          the one in flow and so gives the box its height. */}
-      <div aria-hidden className="relative self-start max-md:hidden md:col-start-5">
+          the one in flow and so gives the box its height. 362 wide on the
+          1317 frame (Figma 1005:22504), its right edge on the last tab's and
+          reaching back into the fourth column. */}
+      <div
+        aria-hidden
+        className="relative self-start max-md:hidden md:col-span-2 md:col-start-4 md:w-[27.487cqw] md:justify-self-end"
+      >
         {projects.map((project, index) => (
           <Image
             key={project.slug}
@@ -67,7 +72,7 @@ export function WorkList({ projects }: { projects: WorkProject[] }) {
             alt=""
             width={THUMB.width}
             height={THUMB.height}
-            sizes="24vw"
+            sizes="28vw"
             quality={90}
             className={[
               "h-auto w-full transition-opacity duration-300",
