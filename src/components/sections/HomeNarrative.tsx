@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { BLOCK_MS, BLOCK_STAGGER_MS, BlockReveal, riseAfterHeading } from "@/components/BlockReveal";
 import { OPENING_COLUMNS, OPENING_PALETTE, PixelWipe } from "@/components/PixelWipe";
 import { RollingText } from "@/components/RollingText";
-import { AboutFlow, AboutIntro } from "@/components/sections/HomeAbout";
-import { HomeHero } from "@/components/sections/HomeHero";
-import { HomeServices, ServiceCaption } from "@/components/sections/HomeServices";
-import { HomeWorks } from "@/components/sections/HomeWorks";
-import { InfoExperiences } from "@/components/sections/InfoExperiences";
+import { AboutFlow, AboutIntro as AboutIntroAct } from "@/components/sections/HomeAbout";
+import { HomeHero as HomeHeroAct } from "@/components/sections/HomeHero";
+import { HomeServices as HomeServicesAct, ServiceCaption } from "@/components/sections/HomeServices";
+import { HomeWorks as HomeWorksAct } from "@/components/sections/HomeWorks";
+import { InfoExperiences as InfoExperiencesAct } from "@/components/sections/InfoExperiences";
 import { LoopVideo } from "@/components/LoopVideo";
 import { useHomeScrollMemory } from "@/components/useHomeScrollMemory";
 import { workStories } from "@/data/projects";
@@ -186,6 +186,17 @@ const EXP_RUN = span(EXP_RUN_FROM, EXP_RUN_FROM + EXP_RUN_VH);
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 /** Progress through `[a, b]`, clamped flat outside it. */
 const at = (p: number, [a, b]: readonly [number, number]) => clamp01((p - a) / (b - a));
+
+/**
+ * The acts, memoized. The sequence re-renders on every scrolled frame, but
+ * `at` holds each act's values flat outside its own span, so an act that is
+ * not moving gets the same props and is skipped rather than rendered again.
+ */
+const HomeHero = memo(HomeHeroAct);
+const AboutIntro = memo(AboutIntroAct);
+const HomeServices = memo(HomeServicesAct);
+const HomeWorks = memo(HomeWorksAct);
+const InfoExperiences = memo(InfoExperiencesAct);
 
 export function HomeNarrative() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -552,7 +563,13 @@ export function HomeNarrative() {
  * from then on, while the panel is on screen, the line's letters roll over one
  * at a time.
  */
-function ExperiencesHeading({ revealed, rolling }: { revealed: boolean; rolling: boolean }) {
+const ExperiencesHeading = memo(function ExperiencesHeading({
+  revealed,
+  rolling,
+}: {
+  revealed: boolean;
+  rolling: boolean;
+}) {
   return (
     <div className="absolute top-[8.75cqw] left-[5.069%] flex w-[22.847cqw] flex-col gap-[3.194cqw] text-strong">
       <h2 className="font-display text-[2.5cqw] leading-[2.639cqw]">
@@ -571,7 +588,7 @@ function ExperiencesHeading({ revealed, rolling }: { revealed: boolean; rolling:
       </p>
     </div>
   );
-}
+});
 
 /**
  * The page climbs right up under the nav, which is transparent, so while it is
@@ -595,7 +612,7 @@ const VEIL_LAYERS = [
   { blur: 14, to: 45 },
 ];
 
-function NavVeil({ shown }: { shown: number }) {
+const NavVeil = memo(function NavVeil({ shown }: { shown: number }) {
   const [nav, setNav] = useState(126);
 
   useEffect(() => {
@@ -630,7 +647,7 @@ function NavVeil({ shown }: { shown: number }) {
       <div className="absolute inset-0 bg-gradient-to-b from-canvas from-25% to-canvas/0" />
     </div>
   );
-}
+});
 
 /**
  * Below `lg` there is no stage to pin, so the same content simply stacks, and

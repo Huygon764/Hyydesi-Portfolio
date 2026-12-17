@@ -43,7 +43,7 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
  * Every block on the page shares one scroll listener and one animation frame,
- * and each frame is then a rect read and an opacity write per word.
+ * and each frame is then a rect read and an opacity write per word on screen.
  */
 const blocks = new Set<HTMLElement>();
 let pending = 0;
@@ -56,31 +56,63 @@ let pending = 0;
 const FOLLOW_FRAMES = 4;
 let following = 0;
 
-function place(block: HTMLElement) {
-  const view = window.innerHeight;
+/**
+ * Where each block last stood: wholly above the window, wholly below it, or
+ * on it. A block wholly off the window has every word at an end of its ramp
+ * (all in above, all out below), so once it has been placed there it is
+ * skipped until it comes back: one rect read for it a frame, not one a word.
+ */
+const sides = new WeakMap<HTMLElement, "above" | "below" | "on">();
+
+/** A frame's reads for one block; `write` then sets them, so no write lands between two reads. */
+type Placement = { write(): void } | null;
+
+function measure(block: HTMLElement, view: number): Placement {
+  const box = block.getBoundingClientRect();
+  const side = box.bottom < 0 ? "above" : box.top > view ? "below" : "on";
+  const was = sides.get(block);
+  sides.set(block, side);
+  if (side !== "on" && side === was) return null;
   if (block.dataset.reveal === "ink") return ink(block, view);
   if (block.dataset.reveal === "sweep") return sweep(block, view);
-  for (const word of block.children as HTMLCollectionOf<HTMLElement>) {
+  const words = Array.from(block.children as HTMLCollectionOf<HTMLElement>);
+  const values = words.map((word) => {
     const rise = (view - word.getBoundingClientRect().top) / view;
     const t = clamp01((rise - FADE_FROM) / (FADE_TO - FADE_FROM));
     // Eased out, so a line arrives rather than stops.
-    word.style.opacity = (1 - (1 - t) ** 2).toFixed(3);
-  }
+    return (1 - (1 - t) ** 2).toFixed(3);
+  });
+  return {
+    write() {
+      words.forEach((word, i) => {
+        if (word.style.opacity !== values[i]) word.style.opacity = values[i];
+      });
+    },
+  };
 }
 
-function ink(block: HTMLElement, view: number) {
+function place(block: HTMLElement) {
+  measure(block, window.innerHeight)?.write();
+}
+
+function ink(block: HTMLElement, view: number): Placement {
   // The paragraph's box, not the inline run's, so every line is measured from
   // the same left edge across the same width.
   const column = (block.parentElement ?? block).getBoundingClientRect();
   const line = parseFloat(getComputedStyle(block).lineHeight) / view;
-  for (const word of block.children as HTMLCollectionOf<HTMLElement>) {
+  const words = Array.from(block.children as HTMLCollectionOf<HTMLElement>);
+  const inked = words.map((word) => {
     const box = word.getBoundingClientRect();
     const along = (box.left - column.left) / column.width;
-    const rise = (view - box.top) / view - along * line;
-    // Toggled rather than set every frame, so a word mid-transition is left
-    // to finish it.
-    word.toggleAttribute("data-inked", rise >= INK_AT);
-  }
+    return (view - box.top) / view - along * line >= INK_AT;
+  });
+  return {
+    write() {
+      // Toggled rather than set every frame, so a word mid-transition is left
+      // to finish it.
+      words.forEach((word, i) => word.toggleAttribute("data-inked", inked[i]));
+    },
+  };
 }
 
 /**
@@ -99,30 +131,37 @@ const SWEEP_ALONG = 0.4;
 const SWEEP_SPAN = 0.1;
 const SWEEP_FLOOR = 0.2;
 
-function sweep(block: HTMLElement, view: number) {
+function sweep(block: HTMLElement, view: number): Placement {
   const column = (block.parentElement ?? block).getBoundingClientRect();
   const glyphs = block.querySelectorAll<HTMLElement>("[data-ch]");
-  // Every rect read before any style is written.
-  const shares = Array.from(glyphs, (letter) => {
+  const values = Array.from(glyphs, (letter) => {
     const box = letter.getBoundingClientRect();
     const along = (box.left - column.left) / column.width;
     const rise = (view - box.top) / view - along * SWEEP_ALONG;
-    return clamp01((rise - SWEEP_FROM) / SWEEP_SPAN);
+    const share = clamp01((rise - SWEEP_FROM) / SWEEP_SPAN);
+    return (SWEEP_FLOOR + (1 - SWEEP_FLOOR) * share).toFixed(3);
   });
-  glyphs.forEach((letter, i) => {
-    letter.style.opacity = (SWEEP_FLOOR + (1 - SWEEP_FLOOR) * shares[i]).toFixed(3);
-  });
-  // A piece counts as in once its first letter is most of the way up, which
-  // is what lights a mark set before it (InlineDot).
-  for (const piece of block.children as HTMLCollectionOf<HTMLElement>) {
-    const first = piece.querySelector<HTMLElement>("[data-ch]");
-    piece.toggleAttribute("data-inked", !!first && parseFloat(first.style.opacity) >= 0.6);
-  }
+  return {
+    write() {
+      glyphs.forEach((letter, i) => {
+        if (letter.style.opacity !== values[i]) letter.style.opacity = values[i];
+      });
+      // A piece counts as in once its first letter is most of the way up, which
+      // is what lights a mark set before it (InlineDot).
+      for (const piece of block.children as HTMLCollectionOf<HTMLElement>) {
+        const first = piece.querySelector<HTMLElement>("[data-ch]");
+        piece.toggleAttribute("data-inked", !!first && parseFloat(first.style.opacity) >= 0.6);
+      }
+    },
+  };
 }
 
 function run() {
   pending = 0;
-  for (const block of blocks) place(block);
+  const view = window.innerHeight;
+  // Every block read before any is written, so one frame is one layout.
+  const placements = Array.from(blocks, (block) => measure(block, view));
+  for (const placement of placements) placement?.write();
   if (following > 0) {
     following -= 1;
     pending = requestAnimationFrame(run);

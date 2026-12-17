@@ -2,20 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { experiencesIntro, infoAbout, site } from "@/data/site";
-import { CutoutVideo } from "@/components/CutoutVideo";
-import { NameMorph } from "@/components/NameMorph";
-import { WordMorph } from "@/components/WordMorph";
-import { ScrollCoin } from "@/components/ScrollCoin";
+import { CutoutVideo as CutoutVideoPiece } from "@/components/CutoutVideo";
+import { NameMorph as NameMorphPiece } from "@/components/NameMorph";
+import { WordMorph as WordMorphPiece } from "@/components/WordMorph";
+import { ScrollCoin as ScrollCoinPiece } from "@/components/ScrollCoin";
 import { RollingWord, SoundControl } from "@/components/Nav";
-import { ScrollRevealText } from "@/components/ScrollRevealText";
+import { ScrollRevealText as ScrollRevealTextPiece } from "@/components/ScrollRevealText";
 import { TypeOut } from "@/components/TypeOut";
-import { InfoExperiences } from "@/components/sections/InfoExperiences";
-import { InfoSkills } from "@/components/sections/InfoSkills";
+import { InfoExperiences as InfoExperiencesPiece } from "@/components/sections/InfoExperiences";
+import { InfoSkills as InfoSkillsPiece } from "@/components/sections/InfoSkills";
 import { ScrambleOnHover } from "@/components/ScrambleText";
-import { InfoOffline } from "@/components/sections/InfoOffline";
-import { InfoTools } from "@/components/sections/InfoTools";
+import { InfoOffline as InfoOfflinePiece } from "@/components/sections/InfoOffline";
+import { InfoTools as InfoToolsPiece } from "@/components/sections/InfoTools";
 import { isSilent, onMuted } from "@/components/soundStore";
 import { useEased } from "@/components/useEased";
 import { MarkImage } from "@/components/MarkImage";
@@ -92,6 +92,22 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 const span = (k: number, from: number, to: number) => clamp01((k - from) / (to - from));
 /** Between two lengths (any CSS), `k` of the way. */
 const mix = (a: string, b: string, k: number) => `calc(${a} * ${1 - k} + ${b} * ${k})`;
+
+/**
+ * The pieces, memoized. InfoHero re-renders on every scroll event (the held
+ * screen's progress and the sections' runs are its state), and without this
+ * every section below re-rendered with it, though their props only change
+ * while their own stretch of the page is on screen.
+ */
+const CutoutVideo = memo(CutoutVideoPiece);
+const NameMorph = memo(NameMorphPiece);
+const WordMorph = memo(WordMorphPiece);
+const ScrollCoin = memo(ScrollCoinPiece);
+const ScrollRevealText = memo(ScrollRevealTextPiece);
+const InfoExperiences = memo(InfoExperiencesPiece);
+const InfoSkills = memo(InfoSkillsPiece);
+const InfoOffline = memo(InfoOfflinePiece);
+const InfoTools = memo(InfoToolsPiece);
 
 /**
  * The intro with its first mark in ink, as Figma sets it, typing itself out
@@ -189,13 +205,13 @@ export function InfoHero() {
 
   // A pick among the hobbies: the page brought to that share of the way
   // through their held screen.
-  const seekOffline = (share: number, smooth: boolean) => {
+  const seekOffline = useCallback((share: number, smooth: boolean) => {
     const el = sectionRefs.current[4];
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const run = Math.max(0, el.offsetHeight - window.innerHeight);
     window.scrollTo({ top: top + share * run, behavior: smooth ? "smooth" : "instant" });
-  };
+  }, []);
 
   const eased = useEased(raw);
   const k = wide ? easeInOut(eased) : 0;
@@ -347,7 +363,7 @@ export function InfoHero() {
           >
             <div className="flex flex-col gap-3 lg:gap-[0.833cqw]">
               <p className="font-text text-[16px] leading-normal text-[#969696] lg:text-[1.111cqw]">Areas of expertise</p>
-              <Chips names={infoAbout.expertise.flat()} />
+              <Chips names={EXPERTISE} />
             </div>
             <hr className="border-0 border-t border-[#dcdcdc]" />
             <div className="flex flex-col gap-3 lg:gap-[0.833cqw]">
@@ -657,20 +673,24 @@ function Wordmark({ className = "", style, centred }: { className?: string; styl
   );
 }
 
+/** Module-level, so the memoized Chips get the same arrays on every render. */
+const EXPERTISE = infoAbout.expertise.flat();
+const CAPABILITIES = infoAbout.capabilities.map((c) => c.label);
+
 /**
  * The capabilities (823:31024), set as the areas of expertise above them are:
  * the names in two columns, down the first and then the second, the second
  * starting where theirs does, in the same face and size.
  */
 function Capabilities() {
-  return <Chips names={infoAbout.capabilities.map((c) => c.label)} />;
+  return <Chips names={CAPABILITIES} />;
 }
 
 /**
  * A list as grey tags, the skills section's own (InfoSkills' Tag): each on
  * the rule grey, its words churning when hovered.
  */
-function Chips({ names }: { names: string[] }) {
+const Chips = memo(function Chips({ names }: { names: string[] }) {
   return (
     <ul className="flex flex-wrap items-start gap-1.5 lg:gap-[0.417cqw]">
       {names.map((name) => (
@@ -683,7 +703,7 @@ function Chips({ names }: { names: string[] }) {
       ))}
     </ul>
   );
-}
+});
 
 /**
  * One word of the wordmark laid flat: drawn standing (reading bottom to top),

@@ -111,30 +111,41 @@ export function WordMorph({
     let settled = true;
     const CYCLE = HOLD_MS + MORPH_MS;
 
+    // The type size, read once and again only on a resize: reading it every
+    // frame would make the browser settle the page's styles every frame.
+    let em = 0;
+    const onResize = () => {
+      em = 0;
+    };
+    window.addEventListener("resize", onResize);
+
+    // What was last written, so a frame that changes nothing writes nothing.
+    // Through the hold every value stands still, and a filter attribute set
+    // to the same value still has the filtered word repainted.
+    const written = new Map<Element, string>();
+    const set = (el: Element | null, name: string, value: string) => {
+      if (!el || written.get(el) === value) return;
+      written.set(el, value);
+      if (name === "opacity") (el as HTMLElement).style.opacity = value;
+      else el.setAttribute(name, value);
+    };
+
     const apply = (p: number, fade: number) => {
       const stack = stackRef.current;
       if (!stack) return;
-      const em = parseFloat(getComputedStyle(stack).fontSize) || 16;
+      if (!em) em = parseFloat(getComputedStyle(stack).fontSize) || 16;
 
-      blurRef.current?.setAttribute(
-        "stdDeviation",
-        (lerp(REST.blur, PEAK.blur, p) * em).toFixed(2),
-      );
-      matRef.current?.setAttribute(
+      set(blurRef.current, "stdDeviation", (lerp(REST.blur, PEAK.blur, p) * em).toFixed(2));
+      set(
+        matRef.current,
         "values",
         `1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${lerp(REST.alphaA, PEAK.alphaA, p).toFixed(2)} ${lerp(REST.alphaB, PEAK.alphaB, p).toFixed(2)}`,
       );
-      turbRef.current?.setAttribute(
-        "baseFrequency",
-        `${(NOISE_FREQ_X / em).toFixed(5)} ${(NOISE_FREQ_Y / em).toFixed(5)}`,
-      );
-      dispRef.current?.setAttribute(
-        "scale",
-        (lerp(REST.noise, PEAK.noise, p) * em).toFixed(2),
-      );
+      set(turbRef.current, "baseFrequency", `${(NOISE_FREQ_X / em).toFixed(5)} ${(NOISE_FREQ_Y / em).toFixed(5)}`);
+      set(dispRef.current, "scale", (lerp(REST.noise, PEAK.noise, p) * em).toFixed(2));
 
-      if (fromRef.current) fromRef.current.style.opacity = String(1 - fade);
-      if (toRef.current) toRef.current.style.opacity = String(fade);
+      set(fromRef.current, "opacity", String(1 - fade));
+      set(toRef.current, "opacity", String(fade));
     };
 
     let visible = false;
@@ -195,6 +206,7 @@ export function WordMorph({
 
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onResize);
     };
   }, [key, filterId]);
 

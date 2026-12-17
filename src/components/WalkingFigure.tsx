@@ -19,8 +19,7 @@ import { PixelReveal } from "@/components/PixelReveal";
  * He doesn't go with the scroll itself but after it, at no more than his own
  * walking pace (PACE): a flick of the wheel sets him off and he walks it out
  * rather than dashing. Back, he goes twice as fast, so the page isn't held up
- * waiting for him. His progress is written to `--walk` on the hero, for
- * anything there that should make way for him to read.
+ * waiting for him.
  *
  * At rest he can be made to dance: over him the cursor asks for it — the
  * hero's own cursor where it stages ("click to dance", HeroSketch, read off
@@ -174,12 +173,6 @@ export function WalkingFigure({ shift, revealAt = 0 }: { shift: number; revealAt
     },
     [],
   );
-
-  // Only once he can walk does the column make way for him.
-  useEffect(() => {
-    const hero = canvas.current?.closest("section");
-    hero?.style.setProperty("--walk", String(ready ? walk : 0));
-  }, [walk, ready]);
 
   const frame = FIRST + walk * (LAST - FIRST);
   const k = frameAt(frame);

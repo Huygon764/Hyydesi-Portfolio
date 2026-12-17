@@ -122,6 +122,19 @@ export function AsciiDecode({
 }
 
 /**
+ * The ball's picture only depends on where it is in its turn, and the bands
+ * repeat every quarter turn, so the turn is cut into TURN_FRAMES pictures
+ * that are drawn once and then shared by every ball of the same size. Each
+ * tick is then one copy instead of a few hundred `fillText` calls a ball.
+ * TURN_FRAMES is finer than the tick: a ball moves on about 1.16 frames a tick.
+ * The pictures are let go once the last ball is gone.
+ */
+const TURN_FRAMES = 32;
+const TURN_PERIOD = Math.PI / 2;
+let frames: { key: string; list: (HTMLCanvasElement | undefined)[] } = { key: "", list: [] };
+let balls = 0;
+
+/**
  * A ball in ASCII, turning: lit from the upper left, banded like a globe so
  * the turn shows, each cell's character from how dark it is there. It stands
  * in for something not shown yet without giving away its shape. Fitted in its
@@ -150,15 +163,7 @@ export function AsciiSphere({
     const norm = Math.hypot(...light);
     const [lx, ly, lz] = light.map((v) => v / norm);
 
-    const paint = (time: number) => {
-      const w = box.clientWidth;
-      const h = box.clientHeight;
-      if (!w || !h) return;
-      const ratio = window.devicePixelRatio || 1;
-      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-        canvas.width = Math.round(w * ratio);
-        canvas.height = Math.round(h * ratio);
-      }
+    const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, ratio: number, turn: number) => {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const ch = h / rows;
@@ -168,7 +173,6 @@ export function AsciiSphere({
       ctx.font = `600 ${ch}px ${mono}`;
       ctx.textBaseline = "top";
       ctx.textAlign = "center";
-      const turn = offset + time / 1400;
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           // -1..1 across the ball, y up; cells are 0.6 as wide as tall, so x is stretched to match.
@@ -188,16 +192,58 @@ export function AsciiSphere({
       }
     };
 
+    const paint = (time: number) => {
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (!w || !h) return;
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.round(w * ratio);
+      const height = Math.round(h * ratio);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      // The face may still be coming in: pictures drawn in a fallback are not kept past it.
+      const key = `${width}x${height}|${w}x${h}|${rows}|${colour}|${mono}|${document.fonts.status}`;
+      if (frames.key !== key) frames = { key, list: [] };
+      const turn = (((offset + time / 1400) % TURN_PERIOD) + TURN_PERIOD) % TURN_PERIOD;
+      const at = Math.round((turn / TURN_PERIOD) * TURN_FRAMES) % TURN_FRAMES;
+      let frame = frames.list[at];
+      if (!frame) {
+        frame = document.createElement("canvas");
+        frame.width = width;
+        frame.height = height;
+        const frameCtx = frame.getContext("2d");
+        if (!frameCtx) return;
+        draw(frameCtx, w, h, ratio, (at / TURN_FRAMES) * TURN_PERIOD);
+        frames.list[at] = frame;
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(frame, 0, 0);
+    };
+
+    balls += 1;
+    const release = () => {
+      balls -= 1;
+      if (balls === 0) frames = { key: "", list: [] };
+    };
     paint(0);
     const resize = new ResizeObserver(() => paint(performance.now()));
     resize.observe(box);
-    if (!live) return () => resize.disconnect();
+    if (!live) {
+      return () => {
+        resize.disconnect();
+        release();
+      };
+    }
     const timer = window.setInterval(() => {
       if (!canvas.closest("[inert]")) paint(performance.now());
     }, 80);
     return () => {
       resize.disconnect();
       window.clearInterval(timer);
+      release();
     };
   }, [live, rows, colour]);
 

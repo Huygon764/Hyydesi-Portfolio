@@ -45,7 +45,8 @@ const ACTIVE_TO = 0.8;
 
 /**
  * Every picture on the page shares one scroll listener and one animation
- * frame. Each frame is then a rect read and a transform write per picture.
+ * frame. Each frame then reads every picture's rect, and only after that
+ * writes the transforms that changed.
  */
 const layers = new Set<HTMLElement>();
 let pending = 0;
@@ -60,9 +61,14 @@ let pending = 0;
 const FOLLOW_FRAMES = 4;
 let following = 0;
 
-function place(layer: HTMLElement) {
+/**
+ * Where a layer should sit, read off the page and nothing written. Kept apart
+ * from the write so that a frame reads every picture first and then moves
+ * them all: a read after a write would lay the page out again, once a picture.
+ */
+function measure(layer: HTMLElement): string | null {
   const frame = layer.parentElement;
-  if (!frame) return;
+  if (!frame) return null;
   const box = frame.getBoundingClientRect();
 
   /**
@@ -81,12 +87,24 @@ function place(layer: HTMLElement) {
   const to = Number(layer.dataset.to);
   const p = Math.min(1, Math.max(0, (crossing - from) / (to - from)));
   const overhang = Number(layer.dataset.overhang);
-  layer.style.transform = `translate3d(0, ${(p * box.height * overhang).toFixed(2)}px, 0)`;
+  return `translate3d(0, ${(p * box.height * overhang).toFixed(2)}px, 0)`;
+}
+
+function place(layer: HTMLElement) {
+  const transform = measure(layer);
+  if (transform !== null && layer.style.transform !== transform) layer.style.transform = transform;
 }
 
 function run() {
   pending = 0;
-  for (const layer of layers) place(layer);
+  const moves: [HTMLElement, string][] = [];
+  for (const layer of layers) {
+    const transform = measure(layer);
+    if (transform !== null) moves.push([layer, transform]);
+  }
+  for (const [layer, transform] of moves) {
+    if (layer.style.transform !== transform) layer.style.transform = transform;
+  }
   if (following > 0) {
     following -= 1;
     pending = requestAnimationFrame(run);
