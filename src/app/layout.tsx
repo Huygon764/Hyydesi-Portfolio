@@ -32,9 +32,39 @@ const dinhTuong = localFont({
   display: "swap",
 });
 
+/**
+ * The live site, and what every relative URL in the metadata is resolved
+ * against. A share card's image has to be an absolute URL, and without a base
+ * Next falls back to localhost — the card then comes up blank everywhere.
+ * `hyydesi.com` redirects here, so this is the canonical one of the two.
+ */
+const SITE_URL = "https://www.hyydesi.com";
+
+/**
+ * `opengraph-image.png` beside this file is the share card (Figma 1024:22286,
+ * exported at the 1200x630 the platforms ask for). Next reads the file by its
+ * name and writes both the og:image and the twitter:image tags from it, with
+ * the alt coming from `opengraph-image.alt.txt`; neither image is declared
+ * here. What the twitter block does add is the card type — X draws the image
+ * full width only when `summary_large_image` says to.
+ */
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Hyydesi Phan — Product Designer",
   description: site.intro,
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Hyydesi Phan",
+    title: "Hyydesi Phan — Product Designer",
+    description: site.intro,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hyydesi Phan — Product Designer",
+    description: site.intro,
+  },
 };
 
 export default function RootLayout({
